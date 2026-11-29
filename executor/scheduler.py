@@ -45,7 +45,8 @@ while True:
                       max_retries=task.max_retries,
                       cron_expression=task.cron_expression,
                       parent_task=task.parent_task,
-                      priority=task.priority
+                      priority=task.priority,
+                      owner=task.owner
                   )
 
             print(f"task:{task.id} is queued")

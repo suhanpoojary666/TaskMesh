@@ -16,7 +16,8 @@ from .ratelimiting import *
 
 # Create your views here.
 @api_view(["POST"])
-@authentication_classes([APIKeyAuthentication])
+@authentication_classes([APIKeyAuthentication]) #sets the user of the request to the owner of the API key from the request
+@permission_classes([IsAuthenticated])  #validates the user from the request
 def create_task(request):
 
     if not allow_api_key_request(request, 30):
@@ -146,6 +147,7 @@ def task_list(request):
 #retry the task if dead/failed
 @api_view(["POST"])
 @authentication_classes([APIKeyAuthentication])
+@permission_classes([IsAuthenticated])
 def retry_task(request,task_id):
 
     if not allow_api_key_request(request, 10):
@@ -154,7 +156,7 @@ def retry_task(request,task_id):
             status=429
         )
 
-    task=get_object_or_404(Task,id=task_id)
+    task=get_object_or_404(Task,id=task_id,owner=request.user)
 
     if task.status not in (Task.Status.DEAD, Task.Status.FAILED, Task.Status.CANCELLED):
         return Response({
@@ -183,9 +185,10 @@ def retry_task(request,task_id):
 
 @api_view(["POST"])
 @authentication_classes([APIKeyAuthentication])
+@permission_classes([IsAuthenticated])
 def cancel_task(request,task_id):
 
-    task=get_object_or_404(Task,id=task_id)
+    task=get_object_or_404(Task,id=task_id,owner=request.user)
 
     if task.status in [Task.Status.FAILED,Task.Status.DEAD,Task.Status.CANCELLED,Task.Status.SUCCESS]:
 
@@ -240,9 +243,10 @@ def worker_health(request):
 
 @api_view(["POST"])
 @authentication_classes([APIKeyAuthentication])
+@permission_classes([IsAuthenticated])
 def cancel_cron(request,task_id):
 
-    task=get_object_or_404(Task,id=task_id)
+    task=get_object_or_404(Task,id=task_id,owner=request.user)
 
     if task.cron_expression is None:
             

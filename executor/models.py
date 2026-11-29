@@ -1,6 +1,7 @@
 from django.db import models
 import uuid
 from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 # Create your models here.
 class Task(models.Model):
@@ -36,10 +37,18 @@ class Task(models.Model):
 
     attempts = models.IntegerField(default=0)
 
-    max_retries = models.IntegerField(default=3)
+    #validator sets the upper or lower limit value for that attribute when the serializer validates the data
+
+    max_retries = models.IntegerField(
+        default=3,
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
+    )
 
     #Max time of wait for the response from the callback url to prevent indefinite waiting time.
-    timeout = models.IntegerField(default=10)
+    timeout = models.IntegerField(
+        default=10,
+        validators=[MinValueValidator(1), MaxValueValidator(60)],
+    )
 
     scheduled_at = models.DateTimeField(null=True,blank=True)
 
